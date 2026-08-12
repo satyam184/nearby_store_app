@@ -15,13 +15,87 @@ class NearbyStoresScreen extends StatefulWidget {
 }
 
 class _NearbyStoresScreenState extends State<NearbyStoresScreen> {
+  static const double demoLatitude = 28.6139;
+  static const double demoLongitude = 77.2090;
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadStores();
+      _showLocationChoice();
     });
+  }
+
+  void _showLocationChoice() {
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.location_on, size: 48),
+
+                const SizedBox(height: 16),
+
+                const Text(
+                  'Choose Location',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 8),
+
+                const Text(
+                  'Use your current location or try the demo location.',
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _loadStores();
+                    },
+                    icon: const Icon(Icons.my_location),
+                    label: const Text('Use Current Location'),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _loadDemoStores();
+                    },
+                    icon: const Icon(Icons.location_city),
+                    label: const Text('Use Demo Location — New Delhi'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _loadDemoStores() async {
+    final storeController = context.read<StoreController>();
+
+    await storeController.fetchNearbyStores(
+      latitude: demoLatitude,
+      longitude: demoLongitude,
+    );
   }
 
   Future<void> _loadStores() async {
