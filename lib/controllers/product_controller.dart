@@ -72,9 +72,6 @@ class ProductController extends ChangeNotifier {
     try {
       final result = await _productService.searchProducts(query);
 
-      // Search API searches all stores.
-      // The product listing must only show products
-      // belonging to the currently selected store.
       if (selectedStoreId != null) {
         products = result
             .where((product) => product.storeId == selectedStoreId)
